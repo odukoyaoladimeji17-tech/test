@@ -1,0 +1,399 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+  <title>JAMB CBT · Lit (40) · Eng (60) · Econs (40) · Govt (40)</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; font-family: system-ui, -apple-system, sans-serif; }
+    body { background: #f1f5f9; padding: 12px 8px 30px; }
+    .container { max-width: 750px; margin: 0 auto; background: #fff; border-radius: 32px; padding: 16px 14px 24px; box-shadow: 0 8px 24px rgba(0,0,0,0.08); }
+    h1 { font-size: 1.7rem; color: #0f172a; margin-bottom: 12px; }
+    .timer-card { background: #0b1120; padding: 12px 18px; border-radius: 60px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 18px; color: #fff; }
+    #timerDisplay { font-size: 2.2rem; font-weight: 800; color: #facc15; }
+    .tabs { display: flex; gap: 8px; margin-bottom: 18px; flex-wrap: wrap; position: sticky; top: 0; background: #fff; padding: 8px 0; z-index: 20; box-shadow: 0 2px 8px rgba(0,0,0,0.03); border-radius: 0 0 16px 16px; }
+    .tab { background: #e2e8f0; border: none; padding: 12px 16px; border-radius: 40px; font-weight: 600; color: #1e293b; flex: 1; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+    .tab.active { background: #2563eb; color: #fff; }
+    .subject-panel { display: none; }
+    .subject-panel.active { display: block; }
+    .q-card { background: #fff; border-radius: 24px; padding: 20px 16px; margin-bottom: 18px; border: 1px solid #dee4ed; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+    .q-header { display: flex; gap: 12px; margin-bottom: 20px; align-items: center; }
+    .q-num { background: #1e293b; color: #fff; min-width: 40px; height: 40px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-weight: 700; font-size: 1.2rem; }
+    .q-text { font-size: 1.1rem; font-weight: 600; color: #0f172a; line-height: 1.4; }
+    .options { display: flex; flex-direction: column; gap: 12px; margin: 20px 0 10px; }
+    .opt { display: flex; align-items: center; gap: 14px; padding: 14px 16px; background: #f9fafb; border-radius: 18px; border: 1.5px solid #eef2f6; transition: 0.15s; }
+    .opt:hover { background: #eef6ff; border-color: #2563eb; }
+    .opt input { width: 22px; height: 22px; accent-color: #2563eb; }
+    .nav-controls { display: flex; gap: 12px; margin: 16px 0 8px; align-items: center; justify-content: space-between; }
+    .nav-btn { background: #1e293b; color: white; border: none; padding: 14px 20px; border-radius: 40px; font-weight: 600; font-size: 1rem; cursor: pointer; flex: 1; transition: 0.2s; }
+    .nav-btn:disabled { background: #94a3b8; opacity: 0.5; cursor: not-allowed; }
+    .q-indicator { font-weight: 600; color: #1e293b; background: #eef2ff; padding: 8px 18px; border-radius: 40px; font-size: 0.95rem; }
+    .btn { background: #1e293b; color: #fff; border: none; padding: 18px; font-size: 1.3rem; font-weight: 700; border-radius: 60px; width: 100%; margin: 12px 0; cursor: pointer; transition: 0.2s; }
+    .btn:hover { background: #0f172a; }
+    .result-panel { background: #fef9c3; border-radius: 20px; padding: 18px; border-left: 6px solid #ca8a04; margin-top: 15px; display: none; }
+    .note { background: #e6f0ff; padding: 14px; border-radius: 16px; margin-bottom: 15px; color: #1e3a8a; }
+    .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; z-index: 999; backdrop-filter: blur(4px); }
+    .modal-card { background: white; max-width: 400px; width: 90%; padding: 28px 24px; border-radius: 36px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+    .modal-card h2 { margin-bottom: 20px; color: #0f172a; }
+    .modal-input { width: 100%; padding: 16px 18px; margin-bottom: 18px; border: 2px solid #e2e8f0; border-radius: 40px; font-size: 1rem; outline: none; }
+    .modal-input:focus { border-color: #2563eb; }
+    .modal-btn { background: #2563eb; color: white; border: none; padding: 16px; width: 100%; border-radius: 60px; font-weight: 700; font-size: 1.1rem; cursor: pointer; }
+    .small-note { font-size: 0.8rem; color: #64748b; margin-top: 12px; text-align: center; }
+  </style>
+  <script src="https://cdn.jsdelivr.net/npm/@emailjs/browser@3/dist/email.min.js"></script>
+</head>
+<body>
+<div class="container">
+  <h1>🎓 JAMB CBT · 180 Questions</h1>
+  <div class="note"><strong>⏱️ 180 minutes · Literature (40) · English (60) · Economics (40) · Government (40)</strong><br>Result emailed to odukoyaooladimeji17@gmail.com</div>
+  <div class="timer-card"><span>⏳</span><span id="timerDisplay">180:00</span><span>Time Left</span></div>
+
+  <div class="tabs" id="subjectTabs">
+    <button class="tab active" data-subject="literature">📚 Literature (40)</button>
+    <button class="tab" data-subject="english">📖 Use of English (60)</button>
+    <button class="tab" data-subject="economics">📊 Economics (40)</button>
+    <button class="tab" data-subject="government">🏛️ Government (40)</button>
+  </div>
+
+  <div id="subjectPanels">
+    <div class="subject-panel active" id="panel-literature"></div>
+    <div class="subject-panel" id="panel-english"></div>
+    <div class="subject-panel" id="panel-economics"></div>
+    <div class="subject-panel" id="panel-government"></div>
+  </div>
+
+  <button class="btn" id="submitBtn">✅ SUBMIT EXAM</button>
+  <div id="resultDisplay" class="result-panel"></div>
+  <p style="color:#64748b;font-size:0.8rem;text-align:center">You will not see your score. Result emailed automatically.</p>
+</div>
+
+<div class="modal-overlay" id="userModal">
+  <div class="modal-card">
+    <h2>📝 Enter your details</h2>
+    <input type="text" id="userNameInput" class="modal-input" placeholder="Full Name" autocomplete="name">
+    <input type="email" id="userEmailInput" class="modal-input" placeholder="Email Address" autocomplete="email">
+    <button class="modal-btn" id="startExamBtn">Begin Exam</button>
+    <div class="small-note">Your info will be sent with the result to odukoyaooladimeji17@gmail.com</div>
+  </div>
+</div>
+
+<script>
+  (function(){
+    "use strict";
+
+    // ---------- CONFIG ----------
+    const EMAILJS_USER_ID = 'ZTDa4mh4woD6qBwrg';
+    const EMAILJS_SERVICE_ID = 'service_bs9ycof';
+    const EMAILJS_TEMPLATE_ID = 'template_bdwbhq7';
+    const EXAMINER_EMAIL = 'odukoyaooladimeji17@gmail.com';
+    emailjs.init(EMAILJS_USER_ID);
+
+    // ---------- GLOBAL STATE ----------
+    let totalSeconds = 10800; // 180 mins
+    const timerDisplay = document.getElementById('timerDisplay');
+    let userName = '', userEmail = '';
+    const modalOverlay = document.getElementById('userModal');
+    const nameInput = document.getElementById('userNameInput');
+    const emailInput = document.getElementById('userEmailInput');
+    const startBtn = document.getElementById('startExamBtn');
+
+    // ---------- EXPANDED QUESTION BANKS ----------
+    const banks = {
+      literature: [], // 40 questions
+      english: [],    // 60 questions
+      economics: [],  // 40 questions
+      government: []  // 40 questions
+    };
+
+    // Literature (40) - expanded from original 25 + 15 new
+    banks.literature = [
+      {text:"A character who contrasts with the protagonist to highlight qualities is a?",options:["A. Round character","B. Flat character","C. Foil","D. Antihero"],correct:2},
+      {text:"The figure of speech 'deafening silence' is an example of?",options:["A. Simile","B. Metaphor","C. Oxymoron","D. Hyperbole"],correct:2},
+      {text:"A speech by a character alone on stage revealing inner thoughts is a?",options:["A. Monologue","B. Dialogue","C. Soliloquy","D. Aside"],correct:2},
+      {text:"Shakespeare's 'Antony and Cleopatra' is a?",options:["A. Comedy","B. History","C. Tragedy","D. Romance"],correct:2},
+      {text:"In 'Look Back in Anger', Jimmy Porter's wife is?",options:["A. Helena","B. Alison","C. Madeline","D. Pamela"],correct:1},
+      {text:"Wole Soyinka's 'The Lion and the Jewel' is set in?",options:["A. Ilujinle","B. Oke-Odan","C. Isara","D. Abeokuta"],correct:0},
+      {text:"The 'Jewel' in Soyinka's play refers to?",options:["A. Lakunle","B. Sidi","C. Baroka","D. Sadiku"],correct:1},
+      {text:"Emily Brontë's 'Wuthering Heights' is set on the?",options:["A. Scottish Highlands","B. Yorkshire moors","C. Cornish coast","D. London"],correct:1},
+      {text:"Heathcliff's great love in 'Wuthering Heights' is?",options:["A. Isabella","B. Catherine Earnshaw","C. Cathy Linton","D. Nelly Dean"],correct:1},
+      {text:"Gabriel Okara's 'Once Upon a Time' laments the loss of?",options:["A. Youth","B. Sincere human interaction","C. Tradition","D. Freedom"],correct:1},
+      {text:"'Stream of consciousness' is a narrative technique that?",options:["A. Presents logical sequence","B. Captures continuous flow of thoughts","C. Provides objective account","D. Summarizes events"],correct:1},
+      {text:"A fourteen-line poem in iambic pentameter is a?",options:["A. Sonnet","B. Ode","C. Elegy","D. Ballad"],correct:0},
+      {text:"The repetition of initial consonant sounds is?",options:["A. Assonance","B. Consonance","C. Alliteration","D. Onomatopoeia"],correct:2},
+      {text:"'She walks in beauty' was written by?",options:["A. Wordsworth","B. Byron","C. Shelley","D. Keats"],correct:1},
+      {text:"Maya Angelou's 'Still I Rise' is about?",options:["A. Defeat","B. Resilience","C. Lost love","D. Aging"],correct:1},
+      {text:"The protagonist of 'Second Class Citizen' is?",options:["A. Adah Obi","B. Nnu Ego","C. Aku-nna","D. Debbie"],correct:0},
+      {text:"In 'Unexpected Joy at Dawn', the protagonist travels from?",options:["A. Nigeria to Ghana","B. Ghana to Nigeria","C. UK to Nigeria","D. US to Ghana"],correct:1},
+      {text:"'The old songs as disregarded dreams' employs?",options:["A. Simile","B. Metaphor","C. Personification","D. Alliteration"],correct:1},
+      {text:"The mood of Soyinka's 'Night' is?",options:["A. Joyful","B. Foreboding","C. Humorous","D. Celebratory"],correct:1},
+      {text:"A short witty poem, often satirical, is an?",options:["A. Epigram","B. Elegy","C. Ode","D. Sonnet"],correct:0},
+      {text:"The turning point in a play is the?",options:["A. Exposition","B. Climax","C. Denouement","D. Rising action"],correct:1},
+      {text:"'Kitchen sink drama' is associated with?",options:["A. Shakespeare","B. John Osborne","C. J.B. Priestley","D. Robert Bolt"],correct:1},
+      {text:"Baroka's first wife in 'The Lion and the Jewel' is?",options:["A. Sidi","B. Sadiku","C. Ailatu","D. None"],correct:1},
+      {text:"The novel 'Wuthering Heights' explores destructive power of?",options:["A. Greed","B. Revenge","C. Ambition","D. Jealousy"],correct:1},
+      {text:"'Foreshadowing' is a device that?",options:["A. Recalls past events","B. Hints at future events","C. Creates suspense","D. Describes setting"],correct:1},
+      // 15 new literature questions
+      {text:"The author of 'Things Fall Apart' is?",options:["A. Wole Soyinka","B. Chinua Achebe","C. Ngugi wa Thiong'o","D. Ayi Kwei Armah"],correct:1},
+      {text:"'The Proud King' is a poem by?",options:["A. William Blake","B. John Keats","C. William Morris","D. Robert Browning"],correct:2},
+      {text:"The central conflict in 'The Lion and the Jewel' is between?",options:["A. Old and young","B. Tradition and modernity","C. Love and hate","D. Rich and poor"],correct:1},
+      {text:"In 'Unexpected Joy at Dawn', the protagonist's name is?",options:["A. Mama Orojo","B. Nii Tackie","C. Adah","D. Obi"],correct:1},
+      {text:"The rhyme scheme of a Shakespearean sonnet is?",options:["A. abba abba cde cde","B. abab cdcd efef gg","C. abab bcbc cdcd ee","D. aabb ccdd eeff gg"],correct:1},
+      {text:"'The Journey of the Magi' is a poem by?",options:["A. T.S. Eliot","B. Ezra Pound","C. W.B. Yeats","D. Dylan Thomas"],correct:0},
+      {text:"A literary work that makes fun of its subject is called a?",options:["A. Satire","B. Parody","C. Burlesque","D. Farce"],correct:0},
+      {text:"The dominant theme in 'Second Class Citizen' is?",options:["A. War","B. Gender discrimination","C. Political corruption","D. Rural poverty"],correct:1},
+      {text:"'He is a lion in the battlefield' is an example of?",options:["A. Simile","B. Metaphor","C. Personification","D. Hyperbole"],correct:1},
+      {text:"The omniscient narrator is one who?",options:["A. Knows only one character's thoughts","B. Knows all characters' thoughts and actions","C. Is a character in the story","D. Reports only dialogue"],correct:1},
+      {text:"In drama, an 'aside' is spoken?",options:["A. To another character","B. Directly to the audience","C. In a soliloquy","D. In a chorus"],correct:1},
+      {text:"The setting of 'Wuthering Heights' contributes to the novel's?",options:["A. Comedic tone","B. Gothic atmosphere","C. Historical accuracy","D. Political message"],correct:1},
+      {text:"'Black Woman' is a poem by?",options:["A. Leopold Senghor","B. David Diop","C. Birago Diop","D. Wole Soyinka"],correct:0},
+      {text:"The antagonist in 'Look Back in Anger' is arguably?",options:["A. Cliff","B. Alison","C. Society/Class system","D. Helena"],correct:2},
+      {text:"A short story typically focuses on?",options:["A. Multiple plots","B. A single incident or character","C. An epic journey","D. Historical events"],correct:1}
+    ];
+
+    // English (60) - keep original 25 + 35 new
+    banks.english = [
+      {text:"Choose the word that best completes: 'The committee has submitted _____ report.'",options:["A. its","B. it's","C. their","D. his"],correct:0},
+      {text:"Antonym of 'Benevolent'.",options:["A. Kind","B. Malevolent","C. Generous","D. Charitable"],correct:1},
+      {text:"Correct spelling:",options:["A. Embarrass","B. Embarass","C. Embarras","D. Embaras"],correct:0},
+      {text:"'She sings beautifully' - 'beautifully' is an:",options:["A. Adjective","B. Adverb","C. Noun","D. Verb"],correct:1},
+      {text:"Choose the correct option: 'Neither John nor Mary _____ coming.'",options:["A. are","B. is","C. were","D. have"],correct:1},
+      {text:"Synonym of 'Lucid'.",options:["A. Confusing","B. Clear","C. Dark","D. Bright"],correct:1},
+      {text:"Identify the figure of speech: 'The wind whispered through the trees.'",options:["A. Simile","B. Metaphor","C. Personification","D. Hyperbole"],correct:2},
+      {text:"'I have _____ my homework.'",options:["A. done","B. did","C. do","D. does"],correct:0},
+      {text:"Choose the correct sentence:",options:["A. He is taller than me.","B. He is taller than I.","C. He is taller than myself.","D. He is taller than mine."],correct:1},
+      {text:"The principal _____ the students for their behaviour.",options:["A. praised","B. prays","C. preys","D. prase"],correct:0},
+      {text:"Which is a compound sentence?",options:["A. I went to the market.","B. I went to the market and bought food.","C. I went to the market because I was hungry.","D. Going to the market, I bought food."],correct:1},
+      {text:"Opposite of 'Advance'.",options:["A. Retreat","B. Progress","C. Move","D. Forward"],correct:0},
+      {text:"'The boy _____ broke the glass is here.'",options:["A. which","B. who","C. whom","D. whose"],correct:1},
+      {text:"Correct punctuation: 'He said ____ I am tired ____'",options:["A. comma, comma","B. comma, full stop","C. quotation marks","D. semicolon"],correct:2},
+      {text:"'She has been singing _____ morning.'",options:["A. since","B. for","C. from","D. in"],correct:0},
+      {text:"Choose the word that rhymes with 'though'.",options:["A. Through","B. Tough","C. Dough","D. Cough"],correct:2},
+      {text:"The _____ of the story is interesting.",options:["A. plot","B. plat","C. plote","D. plott"],correct:0},
+      {text:"'I wish I _____ taller.'",options:["A. am","B. was","C. were","D. be"],correct:2},
+      {text:"A person who writes plays is a:",options:["A. Poet","B. Playwright","C. Novelist","D. Journalist"],correct:1},
+      {text:"'He gave the book to _____.'",options:["A. she and I","B. her and me","C. hers and mine","D. she and me"],correct:1},
+      {text:"Which word is a conjunction?",options:["A. Quickly","B. And","C. Beautiful","D. Oh"],correct:1},
+      {text:"'The car is _____ than the bus.'",options:["A. faster","B. more fast","C. fastest","D. fast"],correct:0},
+      {text:"Meaning of 'Procrastinate'.",options:["A. To hurry","B. To delay","C. To finish","D. To plan"],correct:1},
+      {text:"'Hardly had he arrived _____ it started raining.'",options:["A. than","B. when","C. then","D. as"],correct:1},
+      {text:"The word 'unhappiness' contains:",options:["A. Prefix and suffix","B. Only prefix","C. Only suffix","D. No affix"],correct:0},
+      // 35 additional English questions
+      {text:"Choose the correct option: 'If I _____ you, I would go.'",options:["A. am","B. was","C. were","D. be"],correct:2},
+      {text:"Synonym of 'Abundant'.",options:["A. Scarce","B. Plentiful","C. Rare","D. Limited"],correct:1},
+      {text:"'The man _____ car was stolen is my neighbour.'",options:["A. who","B. which","C. whose","D. whom"],correct:2},
+      {text:"Identify the part of speech of the underlined word: 'He runs quickly.'",options:["A. Adjective","B. Adverb","C. Verb","D. Noun"],correct:1},
+      {text:"Choose the word with correct stress pattern.",options:["A. com-PU-ter","B. COM-pu-ter","C. com-pu-TER","D. COM-PU-TER"],correct:0},
+      {text:"'The news _____ shocking.'",options:["A. is","B. are","C. were","D. have"],correct:0},
+      {text:"Opposite of 'Optimistic'.",options:["A. Hopeful","B. Pessimistic","C. Confident","D. Cheerful"],correct:1},
+      {text:"'She _____ her keys and couldn't enter.'",options:["A. forgot","B. lost","C. missed","D. left"],correct:1},
+      {text:"Which sentence is grammatically correct?",options:["A. Me and him went.","B. He and I went.","C. Him and me went.","D. I and him went."],correct:1},
+      {text:"The plural of 'child' is:",options:["A. childs","B. children","C. childes","D. child's"],correct:1},
+      {text:"'By this time next year, I _____ my degree.'",options:["A. will finish","B. will have finished","C. finish","D. am finishing"],correct:1},
+      {text:"A person who studies languages is a:",options:["A. linguist","B. polyglot","C. translator","D. interpreter"],correct:0},
+      {text:"'She is interested _____ learning French.'",options:["A. on","B. in","C. at","D. for"],correct:1},
+      {text:"Choose the correctly punctuated sentence:",options:["A. Its a beautiful day.","B. It's a beautiful day.","C. Its' a beautiful day.","D. It is' a beautiful day."],correct:1},
+      {text:"Meaning of 'Conspicuous'.",options:["A. Hidden","B. Noticeable","C. Ordinary","D. Small"],correct:1},
+      {text:"'Neither the teacher nor the students _____ present.'",options:["A. is","B. are","C. was","D. be"],correct:1},
+      {text:"A group of fish is called a:",options:["A. flock","B. herd","C. school","D. pack"],correct:2},
+      {text:"'He is not only intelligent _____ hardworking.'",options:["A. and","B. but also","C. or","D. nor"],correct:1},
+      {text:"The word 'democracy' has _____ syllables.",options:["A. three","B. four","C. five","D. two"],correct:1},
+      {text:"'I look forward _____ from you.'",options:["A. to hearing","B. to hear","C. hearing","D. hear"],correct:0},
+      {text:"Antonym of 'Brave'.",options:["A. Courageous","B. Cowardly","C. Bold","D. Fearless"],correct:1},
+      {text:"'The meeting has been postponed _____ next week.'",options:["A. to","B. until","C. for","D. at"],correct:1},
+      {text:"Choose the word that has the same vowel sound as 'seat'.",options:["A. sit","B. set","C. beat","D. sat"],correct:2},
+      {text:"'She _____ him a wonderful gift.'",options:["A. give","B. gave","C. given","D. giving"],correct:1},
+      {text:"A speech made by one person is a:",options:["A. dialogue","B. monologue","C. prologue","D. epilogue"],correct:1},
+      {text:"'I prefer tea _____ coffee.'",options:["A. than","B. to","C. from","D. over"],correct:1},
+      {text:"Synonym of 'Fragile'.",options:["A. Strong","B. Delicate","C. Sturdy","D. Tough"],correct:1},
+      {text:"'The police _____ looking for the thief.'",options:["A. is","B. are","C. was","D. be"],correct:1},
+      {text:"Which word is spelled incorrectly?",options:["A. Receive","B. Believe","C. Achieve","D. Foriegn"],correct:3},
+      {text:"'Had I known, I _____ come.'",options:["A. will","B. would","C. would have","D. will have"],correct:2},
+      {text:"The main idea of a passage is called the:",options:["A. topic sentence","B. supporting detail","C. conclusion","D. example"],correct:0},
+      {text:"'She is _____ university student.'",options:["A. a","B. an","C. the","D. no article"],correct:0},
+      {text:"A writer's choice of words is called:",options:["A. diction","B. syntax","C. tone","D. mood"],correct:0},
+      {text:"'The man _____ I spoke is here.'",options:["A. to whom","B. who","C. which","D. that"],correct:0},
+      {text:"'No sooner had he left _____ it rained.'",options:["A. than","B. when","C. then","D. as"],correct:0}
+    ];
+
+    // Economics (40) - original 25 + 15 new
+    banks.economics = [
+      {text:"The fundamental economic problem is?",options:["A. Inflation","B. Scarcity","C. Unemployment","D. Poverty"],correct:1},
+      {text:"Opportunity cost is the?",options:["A. Monetary cost","B. Alternative forgone","C. Total cost","D. Marginal cost"],correct:1},
+      {text:"In a free market, allocation is by?",options:["A. Central planning","B. Price mechanism","C. Government","D. Consumers"],correct:1},
+      {text:"Law of demand states?",options:["A. Price ↑ demand ↑","B. Price ↑ demand ↓","C. Supply creates demand","D. Demand creates supply"],correct:1},
+      {text:"Equilibrium price where?",options:["A. Demand > Supply","B. Supply > Demand","C. Qd = Qs","D. Govt sets"],correct:2},
+      {text:"If MPC = 0.8, multiplier is?",options:["A. 2","B. 5","C. 4","D. 10"],correct:1},
+      {text:"M1 money supply includes?",options:["A. Currency + demand deposits","B. Savings deposits","C. Treasury bills","D. Bonds"],correct:0},
+      {text:"CBN's Monetary Policy Rate is a?",options:["A. Fiscal tool","B. Monetary tool","C. Exchange rate","D. Trade policy"],correct:1},
+      {text:"Progressive tax means?",options:["A. Rate ↑ as income ↑","B. Same rate for all","C. Rate ↓ as income ↑","D. Only rich pay"],correct:0},
+      {text:"VAT in Nigeria is currently?",options:["A. 5%","B. 7.5%","C. 10%","D. 15%"],correct:1},
+      {text:"Comparative advantage theory by?",options:["A. Adam Smith","B. David Ricardo","C. Keynes","D. Friedman"],correct:1},
+      {text:"WTO replaced?",options:["A. IMF","B. GATT","C. World Bank","D. UN"],correct:1},
+      {text:"Nigeria's main export?",options:["A. Cocoa","B. Crude oil","C. Groundnut","D. Palm oil"],correct:1},
+      {text:"Devaluation makes exports?",options:["A. Cheaper","B. Dearer","C. No effect","D. Illegal"],correct:0},
+      {text:"GDP measures?",options:["A. Total value of goods & services produced","B. Citizen income abroad","C. Govt spending","D. Capital stock"],correct:0},
+      {text:"Inflation caused by demand > supply?",options:["A. Cost-push","B. Demand-pull","C. Stagflation","D. Hyperinflation"],correct:1},
+      {text:"Unemployment from job search?",options:["A. Structural","B. Frictional","C. Cyclical","D. Seasonal"],correct:1},
+      {text:"Dangote Refinery expected to?",options:["A. Reduce fuel imports","B. Increase imports","C. Export only crude","D. Produce only diesel"],correct:0},
+      {text:"AfCFTA aims to?",options:["A. Single African market","B. Common currency","C. Abolish governments","D. Increase tariffs"],correct:0},
+      {text:"Removal of fuel subsidy (2023/24) was to?",options:["A. Reduce fiscal burden","B. Increase petrol price","C. Favour marketers","D. Comply with OPEC"],correct:0},
+      {text:"Nigeria's inflation rate early 2026 approx?",options:["A. Below 10%","B. 25-35%","C. Over 50%","D. Negative"],correct:1},
+      {text:"CBN cashless policy aims to?",options:["A. Reduce physical cash","B. Increase money supply","C. Abolish banks","D. Promote barter"],correct:0},
+      {text:"Exchange rate unification was to?",options:["A. Attract investment & reduce arbitrage","B. Fix naira high","C. Ban forex","D. Increase rates"],correct:0},
+      {text:"The 'crowding-out' effect suggests?",options:["A. Govt borrowing reduces private investment","B. Govt spending increases private investment","C. No effect","D. More consumption"],correct:0},
+      {text:"SDGs replaced?",options:["A. MDGs","B. NEPAD","C. Agenda 2063","D. Kyoto Protocol"],correct:0},
+      // 15 new economics questions
+      {text:"The reward for entrepreneurship is?",options:["A. Wages","B. Interest","C. Rent","D. Profit"],correct:3},
+      {text:"A perfect market has?",options:["A. Many buyers and sellers","B. One seller","C. Few sellers","D. No buyers"],correct:0},
+      {text:"The demand for a normal good increases when income?",options:["A. Decreases","B. Increases","C. Stays same","D. Fluctuates"],correct:1},
+      {text:"The central bank of Nigeria is the?",options:["A. Bank of Industry","B. Central Bank of Nigeria","C. Federal Ministry of Finance","D. NDIC"],correct:1},
+      {text:"The production possibility frontier (PPF) shows?",options:["A. Maximum output combinations","B. Consumer preferences","C. Inflation rate","D. Unemployment"],correct:0},
+      {text:"Which is a direct tax?",options:["A. VAT","B. Company income tax","C. Excise duty","D. Customs duty"],correct:1},
+      {text:"The balance of payments records?",options:["A. Only trade","B. All economic transactions","C. Government budget","D. Stock market"],correct:1},
+      {text:"A tariff is a tax on?",options:["A. Exports","B. Imports","C. Income","D. Wealth"],correct:1},
+      {text:"The law of diminishing marginal utility states that?",options:["A. Total utility always rises","B. Additional satisfaction decreases","C. Price falls with demand","D. Supply creates demand"],correct:1},
+      {text:"Fiscal policy involves?",options:["A. Money supply","B. Government spending and taxation","C. Exchange rates","D. Interest rates"],correct:1},
+      {text:"The minimum wage is an example of?",options:["A. Price ceiling","B. Price floor","C. Equilibrium price","D. Market price"],correct:1},
+      {text:"An example of a public good is?",options:["A. Bread","B. National defense","C. Car","D. House"],correct:1},
+      {text:"The Organisation of Petroleum Exporting Countries (OPEC) is a?",options:["A. Cartel","B. Monopoly","C. Perfect market","D. Monopsony"],correct:0},
+      {text:"Economic growth is measured by increase in?",options:["A. Real GDP","B. Inflation","C. Population","D. Money supply"],correct:0},
+      {text:"A budget deficit occurs when?",options:["A. Revenue > Expenditure","B. Expenditure > Revenue","C. Exports > Imports","D. Savings > Investment"],correct:1}
+    ];
+
+    // Government (40) - original 25 + 15 new
+    banks.government = [
+      {text:"The principle of separation of powers is associated with?",options:["A. John Locke","B. Montesquieu","C. Rousseau","D. Hobbes"],correct:1},
+      {text:"Nigeria's 1999 Constitution is?",options:["A. Flexible","B. Rigid and written","C. Unwritten","D. Confederal"],correct:1},
+      {text:"ECOWAS was founded in?",options:["A. 1963","B. 1975","C. 1979","D. 1991"],correct:1},
+      {text:"The AU Chairperson (2026) is?",options:["A. João Lourenço","B. Évariste Ndayishimiye","C. William Ruto","D. John Mahama"],correct:1},
+      {text:"Which constitution introduced presidential system in Nigeria?",options:["A. 1963","B. 1979","C. 1989","D. 1999"],correct:1},
+      {text:"Residual powers in a federal system belong to?",options:["A. Central govt","B. State govt","C. Local govt","D. Judiciary"],correct:1},
+      {text:"The Nigerian civil war ended on?",options:["A. Jan 15, 1966","B. July 29, 1966","C. Jan 12, 1970","D. Oct 1, 1979"],correct:2},
+      {text:"OPEC was founded in?",options:["A. 1945","B. 1960","C. 1971","D. 1980"],correct:1},
+      {text:"The rule of law implies?",options:["A. Officials above law","B. Everyone equal before law","C. Only citizens subject","D. Laws by executive"],correct:1},
+      {text:"UN Secretary-General (2026)?",options:["A. António Guterres","B. Ban Ki-moon","C. Kofi Annan","D. Boutros-Ghali"],correct:0},
+      {text:"Constitutional amendment in Nigeria requires?",options:["A. Simple majority","B. 2/3 NASS + 24 states","C. Referendum","D. Presidential assent only"],correct:1},
+      {text:"First military coup in Nigeria?",options:["A. Jan 15, 1966","B. July 29, 1966","C. Feb 13, 1976","D. Dec 31, 1983"],correct:0},
+      {text:"NYSC established in?",options:["A. 1967","B. 1973","C. 1975","D. 1979"],correct:1},
+      {text:"AU headquarters?",options:["A. Nairobi","B. Addis Ababa","C. Abuja","D. Cairo"],correct:1},
+      {text:"Age for President in Nigeria?",options:["A. 30","B. 35","C. 40","D. 45"],correct:1},
+      {text:"'Zoning' is associated with?",options:["A. Federal character","B. Quota system","C. Party arrangements","D. All above"],correct:3},
+      {text:"INEC established by?",options:["A. 1979 Const.","B. 1999 Const.","C. Electoral Act","D. 1989 Const."],correct:1},
+      {text:"Nigeria's foreign policy anchored on?",options:["A. Afrocentrism & non-alignment","B. Pro-Western","C. Isolationism","D. Economic diplomacy only"],correct:0},
+      {text:"First political party in Nigeria?",options:["A. NNDP","B. AG","C. NPC","D. NCNC"],correct:0},
+      {text:"Clifford Constitution introduced?",options:["A. Elective principle","B. Regionalism","C. Federalism","D. Ministerial responsibility"],correct:0},
+      {text:"1976 Local Govt Reform?",options:["A. Reduced LGs","B. Made LG third tier","C. Abolished rulers","D. State police"],correct:1},
+      {text:"ECOWAS air transport reform (Jan 2026)?",options:["A. Tax abolition + 25% cut","B. Free flights","C. 50% reduction","D. Single market"],correct:0},
+      {text:"Pioneer ECOWAS Business Council Chair (Dec 2025)?",options:["A. Aliko Dangote","B. Tony Elumelu","C. Femi Otedola","D. Abdul Rabiu"],correct:0},
+      {text:"UN resolution March 2026 votes in favour?",options:["A. 123","B. 150","C. 168","D. 193"],correct:2},
+      {text:"Country abstained from UN slave trade resolution?",options:["A. USA","B. France","C. UK","D. Germany"],correct:1},
+      // 15 new government questions
+      {text:"The legislature in Nigeria is called the?",options:["A. National Assembly","B. House of Representatives","C. Senate","D. Council of States"],correct:0},
+      {text:"The tenure of a Nigerian President is?",options:["A. 4 years renewable once","B. 5 years","C. 6 years single term","D. 7 years"],correct:0},
+      {text:"The OAU was transformed into AU in?",options:["A. 1999","B. 2002","C. 2005","D. 2010"],correct:1},
+      {text:"The head of the Commonwealth is?",options:["A. British PM","B. King Charles III","C. UN Secretary-General","D. Elected President"],correct:1},
+      {text:"The doctrine of 'checks and balances' aims to?",options:["A. Strengthen executive","B. Prevent abuse of power","C. Limit judiciary","D. Unify government"],correct:1},
+      {text:"Which of these is a fundamental human right?",options:["A. Right to work","B. Right to free education","C. Right to life","D. Right to housing"],correct:2},
+      {text:"The political party system in Nigeria's First Republic was?",options:["A. One-party","B. Two-party","C. Multi-party","D. Zero-party"],correct:2},
+      {text:"The final court of appeal in Nigeria is the?",options:["A. Court of Appeal","B. Federal High Court","C. Supreme Court","D. Sharia Court of Appeal"],correct:2},
+      {text:"The process of removing a public official from office is called?",options:["A. Impeachment","B. Resignation","C. Retirement","D. Dismissal"],correct:0},
+      {text:"The Economic Community of West African States (ECOWAS) has its headquarters in?",options:["A. Lagos","B. Accra","C. Abuja","D. Dakar"],correct:2},
+      {text:"A constitution that is not written in a single document is?",options:["A. Flexible","B. Unwritten","C. Rigid","D. Codified"],correct:1},
+      {text:"The primary function of the executive is?",options:["A. Law making","B. Law interpretation","C. Policy implementation","D. Adjudication"],correct:2},
+      {text:"Which of the following is a feature of a confederation?",options:["A. Strong central government","B. Sovereign states with weak centre","C. Fusion of powers","D. Single currency"],correct:1},
+      {text:"Nigeria's current electoral body is?",options:["A. FEDECO","B. NEC","C. INEC","D. SIEC"],correct:2},
+      {text:"The 'Federal Character' principle was introduced to?",options:["A. Promote ethnic dominance","B. Ensure equitable representation","C. Centralize power","D. Abolish states"],correct:1}
+    ];
+
+    // Pagination state
+    const currentIndex = {
+      literature: 0,
+      english: 0,
+      economics: 0,
+      government: 0
+    };
+    
+    const userAnswers = {
+      literature: new Array(40).fill(null),
+      english: new Array(60).fill(null),
+      economics: new Array(40).fill(null),
+      government: new Array(40).fill(null)
+    };
+
+    function formatTime(s) { let m = Math.floor(s / 60); let sec = s % 60; return `${m.toString().padStart(2, '0')}:${sec.toString().padStart(2, '0')}`; }
+    
+    const timerInterval = setInterval(() => {
+      if (totalSeconds > 0) {
+        totalSeconds--;
+        timerDisplay.textContent = formatTime(totalSeconds);
+        if (totalSeconds === 0) { alert('Time is up! Submitting...'); document.getElementById('submitBtn').click(); }
+      }
+    }, 1000);
+
+    function renderQuestion(subject) {
+      const panel = document.getElementById(`panel-${subject}`);
+      const questions = banks[subject];
+      const idx = currentIndex[subject];
+      const q = questions[idx];
+      const totalQ = questions.length;
+      const selectedVal = userAnswers[subject][idx];
+      
+      let html = `<div class="q-card"><div class="q-header"><span class="q-num">${idx+1}</span><span class="q-text">${q.text}</span></div><div class="options" id="options-${subject}">`;
+      q.options.forEach((opt, optIdx) => { const checked = (selectedVal === optIdx) ? 'checked' : ''; html += `<label class="opt"><input type="radio" name="${subject}_q" value="${optIdx}" ${checked}><span>${opt}</span></label>`; });
+      html += `</div><div class="nav-controls"><button class="nav-btn" id="prev-${subject}" ${idx === 0 ? 'disabled' : ''}>◀ PREV</button><span class="q-indicator">${idx+1} of ${totalQ}</span><button class="nav-btn" id="next-${subject}" ${idx === totalQ-1 ? 'disabled' : ''}>NEXT ▶</button></div></div>`;
+      panel.innerHTML = html;
+      
+      const radios = panel.querySelectorAll(`input[name="${subject}_q"]`);
+      radios.forEach(radio => { radio.addEventListener('change', (e) => { userAnswers[subject][idx] = parseInt(e.target.value); }); });
+      const prevBtn = document.getElementById(`prev-${subject}`); const nextBtn = document.getElementById(`next-${subject}`);
+      if(prevBtn) prevBtn.addEventListener('click', () => { if(idx>0){ currentIndex[subject]--; renderQuestion(subject); } });
+      if(nextBtn) nextBtn.addEventListener('click', () => { if(idx<totalQ-1){ currentIndex[subject]++; renderQuestion(subject); } });
+    }
+
+    function renderAllPanels() { renderQuestion('literature'); renderQuestion('english'); renderQuestion('economics'); renderQuestion('government'); }
+
+    const tabs = document.querySelectorAll('.tab'); const panels = document.querySelectorAll('.subject-panel');
+    tabs.forEach(tab => { tab.addEventListener('click', () => { const subject = tab.dataset.subject; tabs.forEach(t => t.classList.remove('active')); panels.forEach(p => p.classList.remove('active')); tab.classList.add('active'); document.getElementById(`panel-${subject}`).classList.add('active'); renderQuestion(subject); }); });
+
+    function showModal() { modalOverlay.style.display = 'flex'; }
+    function hideModal() { modalOverlay.style.display = 'none'; }
+    startBtn.addEventListener('click', () => {
+      const name = nameInput.value.trim(); const email = emailInput.value.trim();
+      if (!name || !email) { alert('Please enter both name and email.'); return; }
+      if (!email.includes('@') || !email.includes('.')) { alert('Enter a valid email address.'); return; }
+      userName = name; userEmail = email; hideModal(); renderAllPanels();
+    });
+    showModal();
+
+    document.getElementById('submitBtn').addEventListener('click', function() {
+      if (!userName || !userEmail) { alert('Please provide your name and email first.'); showModal(); return; }
+      let totalCorrect = 0; let subjectScores = {}; let answersLog = '';
+      const subjects = ['literature','english','economics','government'];
+      const maxScores = { literature: 40, english: 60, economics: 40, government: 40 };
+      
+      subjects.forEach(subj => {
+        let correct = 0; const questions = banks[subj];
+        questions.forEach((q, i) => { const chosen = userAnswers[subj][i]; const isCorrect = (chosen === q.correct); if (isCorrect) correct++; answersLog += `${subj.toUpperCase()} Q${i+1}: ${isCorrect?'✓':'✗'}\n`; });
+        subjectScores[subj] = correct; totalCorrect += correct;
+      });
+      
+      const totalQuestions = 180;
+      const percentage = ((totalCorrect/totalQuestions)*100).toFixed(1);
+      const timeLeft = formatTime(totalSeconds);
+      const summary = `Lit: ${subjectScores.literature}/40, Eng: ${subjectScores.english}/60, Econs: ${subjectScores.economics}/40, Govt: ${subjectScores.government}/40. Total: ${totalCorrect}/180 (${percentage}%)`;
+      
+      const templateParams = {
+        user_name: userName, user_email: userEmail,
+        score: totalCorrect, total: totalQuestions, percentage: percentage, time_left: timeLeft,
+        answers: `Subject Breakdown:\n${summary}\n\nDetailed:\n${answersLog}`,
+        to_email: EXAMINER_EMAIL
+      };
+      
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then(() => { document.getElementById('resultDisplay').style.display = 'block'; document.getElementById('resultDisplay').innerHTML = '<p style="color:#166534;">✅ Exam submitted. Result emailed to examiner.</p>'; })
+        .catch(err => { document.getElementById('resultDisplay').style.display = 'block'; document.getElementById('resultDisplay').innerHTML = '<p style="color:#991b1b;">❌ Error sending email. Check console.</p>'; console.error(err); });
+    });
+  })();
+</script>
+</body>
+</html>
